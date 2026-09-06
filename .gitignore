@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+venv_sdg_clean/
+
+# Local runtime output
+*.log
+uploads2/
+embedding_cache/
+
+# Local databases and generated artifacts
+human_checkpoint.db
+main2.db
+sdg_consult.db
+sdg_portal.db
+sdg_portal.bak
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+~$*
+.vscode/

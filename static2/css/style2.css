@@ -1,0 +1,429 @@
+:root {
+  --sdg-primary: #1f6f43;
+  --sdg-bg: #f7f8fa;
+  --sdg-border: #dfe3e8;
+  --sdg-accent-brown: #6b3410;
+}
+
+body { background: var(--sdg-bg); }
+
+.app-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.app-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.header-sub { color: #666; margin-bottom: 1rem; }
+
+/* ── 역할 선택 ── */
+.role-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--sdg-border);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.role-bar-label { font-size: 0.85rem; color: #555; font-weight: 600; }
+
+.role-select { max-width: 320px; }
+
+.role-btn-group {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.role-btn {
+  border: 1px solid var(--sdg-border);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.role-btn:hover { border-color: var(--sdg-primary); }
+
+.role-btn.active {
+  background: var(--sdg-primary);
+  border-color: var(--sdg-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ── 단계 탭 ── */
+.wf-tab-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 2px solid var(--sdg-border);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.wf-tab-btn {
+  border: 1px solid var(--sdg-border);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.wf-tab-btn:hover { border-color: var(--sdg-primary); }
+
+.wf-tab-btn.active {
+  background: var(--sdg-primary);
+  border-color: var(--sdg-primary);
+  color: #fff;
+}
+
+.wf-tab-btn.role-hidden { display: none; }
+
+.wf-pane { display: none; }
+.wf-pane.active { display: block; }
+
+.wf-card {
+  background: #fff;
+  border: 1px solid var(--sdg-border);
+  border-radius: 0.6rem;
+  padding: 1.1rem 1.2rem;
+  margin-bottom: 1.1rem;
+}
+
+.wf-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+.wf-subtitle { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; }
+.wf-lead { color: #555; font-size: 0.9rem; margin-bottom: 0.8rem; }
+
+.dept-doc-dropzone {
+  border: 2px dashed #c9d8cf;
+  border-radius: 0.55rem;
+  padding: 0.75rem;
+  margin-bottom: 0.8rem;
+  background: #fbfdfb;
+  min-height: 96px;
+  cursor: copy;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dept-doc-dropzone.is-dragover {
+  border-color: var(--sdg-primary);
+  background: #eef8f0;
+}
+
+.wf-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.wf-item {
+  border: 1px solid var(--sdg-border);
+  border-radius: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.wf-item-main { flex: 1 1 260px; }
+.wf-item-title { font-weight: 700; }
+.wf-item-meta { font-size: 0.8rem; color: #666; }
+
+/* 업로드된 지표셋 목록: 전체 지표 평균 유사도 배지를 '상세 보기' 버튼 바로 왼쪽에 나란히 표시 */
+.avg-sim-badge {
+  display: inline-block;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* 평균 유사도 등급: 0.8 이상 파란색 / 0.6 이상 연두색 / 0.4 이상 주황색 / 그 미만 빨간색 */
+.avg-sim-blue { background: #1565c0; }
+.avg-sim-green { background: #66bb6a; }
+.avg-sim-orange { background: #fb8c00; }
+.avg-sim-red { background: #e53935; }
+
+.badge-status {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.badge-status.ai_classified { background: #fef3cd; color: #8a6d1a; }
+.badge-status.staff_reviewed { background: #d9ecff; color: #1a5a8a; }
+.badge-status.dept_approved { background: #d9f1e1; color: #1f6f43; }
+
+.ai-result-box {
+  border: 1px dashed var(--sdg-primary);
+  border-radius: 0.5rem;
+  padding: 0.8rem 1rem;
+  background: #f3faf5;
+  font-size: 0.9rem;
+}
+
+.synthetic-test-card { border-top: 3px solid var(--sdg-primary); }
+.synthetic-test-output {
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: #f8f9fa;
+  border: 1px solid var(--sdg-border);
+  border-radius: 0.4rem;
+  padding: 0.75rem;
+  font-size: 0.78rem;
+}
+
+.report-output {
+  white-space: pre-wrap;
+  background: #f8f9fa;
+  border: 1px solid var(--sdg-border);
+  border-radius: 0.4rem;
+  padding: 0.9rem;
+  font-size: 0.85rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.wf-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.wf-table th, .wf-table td {
+  border: 1px solid var(--sdg-border);
+  padding: 0.35rem 0.5rem;
+  vertical-align: top;
+}
+.wf-table th { background: #f1f3f5; text-align: left; }
+
+.match-ok { color: #1f6f43; font-weight: 600; }
+.match-bad { color: #a02a2a; }
+
+/* 유사도 등급별 배경색: 0.8 이상 연두색 / 0.6 이상 회색 / 0.4 이하 연한 분홍 */
+.sim-high { background: #d9f7c4; font-weight: 600; }
+.sim-mid { background: #e9ecef; }
+.sim-low { background: #fbdadf; }
+
+.hidden { display: none !important; }
+
+/* 부서 담당자 ①탭: 업로드/선택 계열 필드 라벨을 고동색으로 강조해 구분 */
+.label-accent {
+  color: var(--sdg-accent-brown);
+  font-weight: 700;
+}
+
+/* ③업로드 폼: 단계(1→2→3→4) 순서를 시각적으로 표시하는 번호 배지 */
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: var(--sdg-primary);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 정합성 검사 결과: 목표/세부목표 단계의 평균 유사도 막대그래프 */
+.sim-bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.25rem 0.25rem;
+  min-height: 190px;
+}
+
+.sim-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  width: 64px;
+  cursor: pointer;
+  border-radius: 0.35rem;
+  padding: 0.25rem 0.15rem;
+  transition: background 0.12s ease;
+}
+
+.sim-bar-col:hover {
+  background: #f1f3f5;
+}
+
+.sim-bar-value {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 0.2rem;
+}
+
+.sim-bar-track {
+  width: 26px;
+  height: 110px;
+  background: #f1f3f5;
+  border-radius: 4px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.sim-bar-fill {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.15s ease;
+}
+
+.sim-bar-label {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  word-break: break-word;
+}
+
+.sim-bar-count {
+  font-size: 0.68rem;
+  color: #888;
+}
+
+.breadcrumb-link {
+  text-decoration: underline;
+}
+
+.breadcrumb-current {
+  font-weight: 700;
+}
+
+/* ④지표-부서 매칭: 좌측 지표 목록 + 우측 부서 버튼 패널 2단 레이아웃 */
+.assign-split {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.assign-indicator-list {
+  flex: 1 1 55%;
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--sdg-border);
+  border-radius: 0.4rem;
+}
+
+.assign-indicator-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--sdg-border);
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.assign-indicator-row:last-child { border-bottom: none; }
+
+.assign-indicator-row:hover { background: #f1f3f5; }
+
+.assign-indicator-row.active {
+  background: #e6f2ec;
+  border-left: 3px solid var(--sdg-primary);
+}
+
+.assign-indicator-goal {
+  flex: 0 0 auto;
+  color: #888;
+  font-size: 0.78rem;
+}
+
+.assign-indicator-no {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: var(--sdg-primary);
+}
+
+.assign-indicator-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assign-indicator-dept-count {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.assign-dept-panel {
+  flex: 1 1 45%;
+  position: sticky;
+  top: 0.5rem;
+  border: 1px solid var(--sdg-border);
+  border-radius: 0.4rem;
+  padding: 0.9rem;
+  min-height: 200px;
+}
+
+.assign-dept-panel-title {
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.assign-dept-section-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #555;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.assign-dept-section-label-add {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px dashed var(--sdg-border);
+}
+
+.assign-dept-btn-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.assign-dept-btn {
+  border: 1px solid var(--sdg-border);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.assign-dept-btn:hover { border-color: var(--sdg-primary); }
+
+.assign-dept-btn.selected {
+  background: var(--sdg-primary);
+  border-color: var(--sdg-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+.assign-dept-btn.selected:hover {
+  background: #a02a2a;
+  border-color: #a02a2a;
+}
+
+.assign-dept-hint {
+  margin-top: 0.6rem;
+  font-size: 0.8rem;
+  color: #666;
+}

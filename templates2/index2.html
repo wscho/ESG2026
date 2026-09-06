@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/static2/css/style2.css?v=10">
+</head>
+<body>
+<div class="app-wrap">
+    <header class="app-header">
+        <h1>📊 {{ title }}</h1>
+        <p class="header-sub">지자체 지표셋 업로드부터 부서 매칭·제출·검토·승인, 기관 보고서 작성까지 한 흐름으로 진행합니다.</p>
+    </header>
+
+    <!-- ── 역할 선택 (데모용 간이 로그인) ── -->
+    <div class="role-bar">
+        <span class="role-bar-label">현재 역할</span>
+        <div id="role-btn-group" class="role-btn-group" role="group">
+            <button type="button" class="role-btn active" data-role="org_admin">🗂️ 조직관리자</button>
+            <button type="button" class="role-btn" data-role="dept_manager">✅ 부서관리자</button>
+            <button type="button" class="role-btn" data-role="dept_staff">🧑‍💼 부서담당자</button>
+        </div>
+        <select id="dept-select" class="form-select form-select-sm role-select d-none">
+            <option value="">부서 선택…</option>
+        </select>
+    </div>
+
+    <!-- ── 단계 내비게이션 ── -->
+    <nav class="wf-tab-nav" role="tablist">
+        <button class="wf-tab-btn active" data-tab="t-submit" data-roles="dept_staff" role="tab">① 제출·AI분류</button>
+        <button class="wf-tab-btn" data-tab="t-review" data-roles="dept_manager" role="tab">② 검토·승인</button>
+        <button class="wf-tab-btn" data-tab="t-upload" data-roles="org_admin" role="tab">지표셋 업로드·정합성검사</button>
+        <button class="wf-tab-btn" data-tab="t-assign" data-roles="org_admin" role="tab">지표-부서 매칭</button>
+        <button class="wf-tab-btn" data-tab="t-assign-view" data-roles="org_admin" role="tab">매칭현황 조회</button>
+        <button class="wf-tab-btn" data-tab="t-report" data-roles="org_admin" role="tab">기관 보고서</button>
+    </nav>
+
+    <div class="wf-tab-body">
+
+        <!-- ① 부서 제출·AI 분류 -->
+        <section id="t-submit" class="wf-pane active">
+            <div class="wf-card">
+                <h2 class="wf-title">담당 지표 조회 (목표 · 세부목표 · 지표번호)</h2>
+                <p class="wf-lead">상단에서 부서를 선택한 뒤 지표셋(엑셀)을 고르면, 그 지표셋에서 선택한 부서가 담당하는 지표 목록을 확인할 수 있습니다.</p>
+                <div class="row g-2 align-items-end mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small">지표셋 선택</label>
+                        <select id="submit-review-set-select" class="form-select form-select-sm">
+                            <option value="">부서를 먼저 선택하세요</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="submit-review-indicator-table" class="table-responsive"></div>
+            </div>
+
+            <div class="wf-card">
+                <h2 class="wf-title">문서업로드 및 분류/요약</h2>
+                <div id="dept-doc-dropzone" class="dept-doc-dropzone">
+                    <p class="wf-lead">상단의 <strong>담당 지표 조회</strong>에서 선택한 지표셋과 목표·세부목표·지표번호를 기준으로 문서를 여러 지표에 분류합니다. 이 영역으로 파일을 끌어오거나 붙여넣고, 필요하면 문서 내용을 직접 수정할 수 있습니다.</p>
+                    <div class="row g-2 align-items-end mb-2">
+                        <div class="col-12"><span id="dept-up-status" class="small text-muted">상단에서 부서와 지표셋을 선택하세요.</span></div>
+                    </div>
+
+                    <div class="row g-2 align-items-end mb-2">
+                        <div class="col-md-4">
+                            <label class="form-label small label-accent">문서 파일 끌어오기</label>
+                            <input type="file" id="sub-doc-file" class="form-control form-control-sm" accept=".pdf,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.gif,.bmp,.webp">
+                            <span id="sub-doc-file-status" class="small text-muted"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="submit-form" class="row g-2 align-items-end">
+                    <input type="hidden" id="sub-kind" value="document">
+                    <input type="hidden" id="sub-classify-method" value="claude">
+                    <div class="col-md-8 quant-only d-none">
+                        <label class="form-label small">값 / 단위</label>
+                        <div class="d-flex gap-1">
+                            <input type="number" step="any" id="sub-quant-value" class="form-control form-control-sm">
+                            <input type="text" id="sub-quant-unit" class="form-control form-control-sm" placeholder="단위">
+                        </div>
+                    </div>
+                    <div class="col-12 doc-only">
+                        <label class="form-label small">내용</label>
+                        <textarea id="sub-text" class="form-control form-control-sm" rows="6" placeholder="문서 내용을 직접 입력하거나 파일을 끌어오세요. 이미지나 캡처를 붙여넣으면 OCR로 내용을 읽습니다."></textarea>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary btn-sm">📨 제출 (AI 자동 분류)</button>
+                        <span id="sub-status" class="small text-muted ms-2"></span>
+                    </div>
+                </form>
+            </div>
+
+            <div class="wf-card">
+                <h3 class="wf-subtitle">AI 분류 결과 (최근 제출)</h3>
+                <div id="ai-result-box" class="ai-result-box d-none"></div>
+            </div>
+
+            <div class="wf-card synthetic-test-card">
+                <h3 class="wf-subtitle">목표 1·2 합성데이터 분류 평가</h3>
+                <p class="wf-lead">선택한 담당 지표셋에서 목표 1~17의 담당 지표를 골고루 선택해 합성 문서 20개를 만들고, Claude가 지표번호를 제대로 분류하는지 평가합니다.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="synthetic-generate-btn">🧪 합성데이터 생성</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="synthetic-evaluate-btn">🤖 AI 분류 평가</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="synthetic-view-data-btn">📄 합성데이터 조회</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="synthetic-view-result-btn">📊 평가결과 조회</button>
+                </div>
+                <div id="synthetic-test-status" class="small text-muted mt-2"></div>
+                <pre id="synthetic-test-output" class="synthetic-test-output d-none mt-2"></pre>
+            </div>
+        </section>
+
+        <!-- ② 검토·승인 -->
+        <section id="t-review" class="wf-pane">
+            <div class="wf-card">
+                <h2 class="wf-title">② 담당 지표 조회 (목표 · 세부목표 · 지표번호)</h2>
+                <p class="wf-lead">부서를 선택한 뒤 지표셋(엑셀)을 고르면, 그 지표셋에서 선택한 부서가 담당하는 지표 목록을 확인할 수 있습니다.</p>
+                <div class="row g-2 align-items-end mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small">지표셋 선택</label>
+                        <select id="review-set-select" class="form-select form-select-sm">
+                            <option value="">부서를 먼저 선택하세요</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="review-indicator-table" class="table-responsive"></div>
+            </div>
+
+            <div class="wf-card">
+                <h2 class="wf-title">제출물 검토 · 확정 · 승인</h2>
+                <p class="wf-lead">부서 담당자는 AI 분류·요약 내용을 검토·수정 후 확정하고, 부서 관리자는 확정된 내용을 승인합니다.</p>
+                <div id="review-list" class="wf-list"></div>
+            </div>
+        </section>
+
+        <!-- 지표셋 업로드 -->
+        <section id="t-upload" class="wf-pane">
+            <div class="wf-card">
+                <h2 class="wf-title">지표셋 업로드 · 정합성 자동 검사</h2>
+                <p class="wf-lead">Excel 파일을 업로드하면 그 안의 <strong>시트 목록</strong>을 읽어옵니다. 아래에서 <strong>기관명</strong>(지자체 지표 시트)과 <strong>기준 데이터</strong>(UN/K-SDG 지표 시트)를 각각 하나씩 선택하면 두 시트를 임베딩 유사도로 자동 매칭·평가합니다.</p>
+                <form id="upload-form" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small"><span class="step-badge">1</span>Excel 파일 업로드</label>
+                        <input type="file" id="up-file" class="form-control form-control-sm" accept=".xlsx,.xls">
+                        <div id="up-file-hint" class="form-text small"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small"><span class="step-badge">2</span>기관명 (시트 선택)</label>
+                        <select id="up-org-select" class="form-select form-select-sm" disabled>
+                            <option value="">파일을 먼저 업로드하세요</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small"><span class="step-badge">3</span>기준 데이터 (시트 선택)</label>
+                        <select id="up-reference" class="form-select form-select-sm" disabled>
+                            <option value="">파일을 먼저 업로드하세요</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small"><span class="step-badge">4</span>임베딩 모델</label>
+                        <select id="up-embedding" class="form-select form-select-sm">
+                            <option value="bge-m3">bge-m3 (기본)</option>
+                            <option value="bge-m3-ko">bge-m3-ko</option>
+                            <option value="openai-small">openai-small</option>
+                        </select>
+                    </div>
+                    <div class="col-12 mt-2">
+                        <button type="submit" class="btn btn-primary btn-sm" id="up-submit-btn" disabled>📤 정합성 검사</button>
+                        <span id="up-status" class="small text-muted ms-2"></span>
+                    </div>
+                </form>
+            </div>
+
+            <div class="wf-card">
+                <h3 class="wf-subtitle">업로드된 지표셋 목록</h3>
+                <div id="sets-list" class="wf-list"></div>
+            </div>
+
+            <div id="set-detail-card" class="wf-card d-none">
+                <h3 class="wf-subtitle" id="set-detail-title">지표셋 상세</h3>
+                <p class="small mb-1" id="set-detail-breadcrumb"></p>
+                <p class="small text-muted mb-2" id="set-detail-subtitle"></p>
+                <div id="set-detail-table" class="table-responsive"></div>
+                <div id="set-detail-indicator-table" class="table-responsive"></div>
+            </div>
+        </section>
+
+        <!-- 지표-부서 매칭 -->
+        <section id="t-assign" class="wf-pane">
+            <div class="wf-card">
+                <h2 class="wf-title">지표 ↔ 부서 매칭</h2>
+                <p class="wf-lead">지표셋을 선택하고 자동 배정하거나, 왼쪽 목록에서 지표를 선택한 뒤 오른쪽에서 담당부서를 클릭해 지정합니다(다중 선택 가능). <strong>한 번 지정한 담당부서는 자동 배정을 다시 눌러도 유지되며, 명시적으로 수정할 때만 바뀝니다.</strong></p>
+                <div class="row g-2 align-items-end mb-2">
+                    <div class="col-md-5">
+                        <label class="form-label small">지표셋 선택</label>
+                        <select id="assign-set-select" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" id="assign-auto-btn" class="btn btn-success btn-sm">🎲 자동 배정 (미배정만)</button>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="assign-overwrite-check">
+                            <label class="form-check-label small" for="assign-overwrite-check">기존 담당부서1도 덮어쓰고 전체 재배정</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <span id="assign-status" class="small text-muted"></span>
+                </div>
+                <div class="assign-split">
+                    <div id="assign-indicator-list" class="assign-indicator-list"></div>
+                    <div id="assign-dept-panel" class="assign-dept-panel">
+                        <p class="text-muted small mb-0">왼쪽에서 지표를 선택하세요.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 매칭현황 조회 -->
+        <section id="t-assign-view" class="wf-pane">
+            <div class="wf-card">
+                <h2 class="wf-title">지표-부서 매칭현황 조회</h2>
+                <p class="wf-lead">지표셋을 선택하면 전체 지표의 담당부서 배정 현황을 한눈에 확인합니다 (읽기 전용).</p>
+                <div class="row g-2 align-items-end mb-2">
+                    <div class="col-md-5">
+                        <label class="form-label small">지표셋 선택</label>
+                        <select id="assign-view-set-select" class="form-select form-select-sm"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">담당부서 필터</label>
+                        <select id="assign-view-dept-filter" class="form-select form-select-sm">
+                            <option value="">전체 부서</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <span id="assign-view-status" class="small text-muted"></span>
+                </div>
+                <div id="assign-view-table" class="table-responsive"></div>
+            </div>
+        </section>
+
+        <!-- 기관 보고서 -->
+        <section id="t-report" class="wf-pane">
+            <div class="wf-card">
+                <h2 class="wf-title">기관 보고서 작성</h2>
+                <p class="wf-lead">부서별로 승인 완료된 제출물을 선택해 기관 전체 보고서를 생성합니다.</p>
+                <div class="row g-2 align-items-end mb-2">
+                    <div class="col-md-6">
+                        <label class="form-label small">보고서 제목</label>
+                        <input type="text" id="report-title" class="form-control form-control-sm" placeholder="예: 2026년 SDG 이행 보고서">
+                    </div>
+                    <div class="col-md-6">
+                        <button type="button" id="report-generate-btn" class="btn btn-primary btn-sm">📑 선택 항목으로 보고서 생성</button>
+                    </div>
+                </div>
+                <div id="approved-list" class="wf-list"></div>
+            </div>
+
+            <div id="report-output-card" class="wf-card d-none">
+                <h3 class="wf-subtitle">생성된 보고서</h3>
+                <pre id="report-output" class="report-output"></pre>
+            </div>
+
+            <div class="wf-card">
+                <h3 class="wf-subtitle">기존 보고서 목록</h3>
+                <div id="report-list" class="wf-list"></div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static2/js/app2.js?v=42"></script>
+</body>
+</html>

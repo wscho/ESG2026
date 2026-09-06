@@ -1,0 +1,22 @@
+# OpenAI API Key 설정 파일
+# 
+# 사용 방법:
+# 1. 이 파일을 .env 로 이름 변경 (또는 복사)
+# 2. https://platform.openai.com/api-keys 에서 API 키 발급
+# 3. 아래 your_openai_api_key_here 부분을 실제 API 키로 교체
+# 4. 앱 재시작
+
+OPENAI_API_KEY=your_openai_api_key_here
+
+# 선택: SDG PDF 챗봇에서 OpenAI 답변 시 모델 (기본 gpt-4o-mini)
+# OPENAI_SDG_PDF_CHAT_MODEL=gpt-4o-mini
+
+# 선택: 지표셋 포털 「CSV 추가·재빌드·삭제」 및 ESG보기「⑥ ESG 보고서」접근 비밀번호 (기본 2487)
+# SDG_PORTAL_ACTION_PASSWORD=2487
+
+# 선택: main2(SDG 보고서 작성 워크플로) 부서 제출 AI 분류에서 "Claude" 방식 사용 시 필요
+# https://console.anthropic.com/settings/keys 에서 발급
+# ANTHROPIC_API_KEY=your_anthropic_api_key_here
+
+# 선택: Claude 분류 시 사용할 모델 (기본 claude-sonnet-4-5)
+# ANTHROPIC_CLASSIFY_MODEL=claude-sonnet-4-5
